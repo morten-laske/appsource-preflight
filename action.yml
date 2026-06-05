@@ -1,0 +1,15 @@
+name: 'AppSource Preflight'
+description: 'Fail fast before an AppSource submission by linting app.json against the rules that cause review rejections.'
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+inputs:
+  app-json-path:
+    description: 'Path to the app.json to check.'
+    required: false
+    default: 'app/app.json'
+runs:
+  using: 'composite'
+  steps:
+    - shell: pwsh
+      run: "${{ github.action_path }}/scripts/Test-AppSourceReadiness.ps1 -AppJsonPath '${{ inputs.app-json-path }}'"
