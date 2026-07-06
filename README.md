@@ -16,6 +16,25 @@ against the conventions that otherwise cost you a rejected review hours (or days
 It runs as a single PowerShell step, emits `::error::` annotations on the PR, and exits non-zero on any
 problem.
 
+## AL-Go deprecation check
+
+A green AL-Go build says nothing about deprecations Microsoft has already dated against your setup. Some
+of them fail *silently*: the setting is removed on a fixed date and simply stops being read afterwards,
+so your configuration reverts with no error. `Test-AlGoDeprecations.ps1` reads your AL-Go settings JSON
+and reports any known-deprecated key, with the replacement and the removal date in the message.
+
+- **`unusedALGoSystemFiles`** is removed after **2026-10-01**; move the entries to
+  `customALGoFiles.filesToExclude`. See
+  [Your green AL-Go pipeline has two expiry dates](https://mortenlaske.dev/blog/al-go-pipeline-has-an-expiry-date/).
+
+```powershell
+# check one file, fail the build on a finding
+pwsh ./scripts/Test-AlGoDeprecations.ps1 -SettingsPath .github/AL-Go-Settings.json
+
+# or scan a repo and only warn while you adopt it
+pwsh ./scripts/Test-AlGoDeprecations.ps1 -RepoRoot . -WarnOnly
+```
+
 ## Usage
 
 ```yaml
